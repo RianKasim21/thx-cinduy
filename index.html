@@ -95,7 +95,7 @@ color:#fff;
 background:linear-gradient(135deg,#f87171,#ef4444);
 color:#fff;
 position:relative;
-transition:transform 0.4s ease;
+transition:all 0.3s ease;
 }
 
 
@@ -281,33 +281,74 @@ const btnNo=document.getElementById("btnNo");
 const audioPlayer=document.getElementById("audioPlayer");
 const crank=document.getElementById("crank");
 const waveform=document.getElementById("waveform");
+const statusText=document.getElementById("statusText");
 
 btnYes.onclick=()=>{
 menuScreen.classList.add("hidden");
 mainContent.style.display="block";
 };
 
-btnNo.addEventListener("mouseenter", () => {
-    let x = (Math.random() - 0.5) * 1500; // gerak horizontal
-    let y = (Math.random() - 0.5) * 500; // gerak vertikal
+// Fixed button "No" behavior - sama seperti code kedua
+btnNo.addEventListener("mouseover", () => {
+    const maxX = window.innerWidth - btnNo.offsetWidth - 40;
+    const maxY = window.innerHeight - btnNo.offsetHeight - 40;
     
-    btnNo.style.transform = `translate(${x}px, ${y}px)`;
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+    
+    btnNo.style.position = "fixed";
+    btnNo.style.left = randomX + "px";
+    btnNo.style.top = randomY + "px";
 });
 
+btnNo.addEventListener("click", () => {
+    const maxX = window.innerWidth - btnNo.offsetWidth - 40;
+    const maxY = window.innerHeight - btnNo.offsetHeight - 40;
+    
+    const randomX = Math.random() * maxX;
+    const randomY = Math.random() * maxY;
+    
+    btnNo.style.position = "fixed";
+    btnNo.style.left = randomX + "px";
+    btnNo.style.top = randomY + "px";
+});
 
 /* Generate waveform */
 let totalBars=40;
+let totalDuration=0;
+let isDragging=false;
+let rotation=0;
+let lastAngle=0;
+let lastTime=0;
+let lastMoveTime=0;
+
+audioPlayer.addEventListener("loadedmetadata",()=>{
+totalDuration=audioPlayer.duration;
+generateWave();
+});
+
+function generateWave(){
+waveform.innerHTML="";
 for(let i=0;i<totalBars;i++){
 let bar=document.createElement("div");
 bar.className="wave-bar";
 bar.style.height=(Math.random()*40+10)+"px";
 waveform.appendChild(bar);
 }
+}
 
-let isDragging=false;
-let rotation=0;
-let lastAngle=0;
-let lastMoveTime=0;
+function updateWave(){
+let bars=document.querySelectorAll(".wave-bar");
+let progress=audioPlayer.currentTime/totalDuration;
+let active=Math.floor(progress*totalBars);
+
+bars.forEach((bar,i)=>{
+if(i<active)bar.classList.add("active");
+else bar.classList.remove("active");
+});
+}
+
+audioPlayer.addEventListener("timeupdate",updateWave);
 
 function getAngle(x,y,element){
 const rect=element.getBoundingClientRect();
@@ -316,42 +357,86 @@ const cy=rect.top+rect.height/2;
 return Math.atan2(y-cy,x-cx)*(180/Math.PI);
 }
 
+// MOUSE EVENTS
 crank.addEventListener("mousedown",e=>{
+e.preventDefault();
 isDragging=true;
 lastAngle=getAngle(e.clientX,e.clientY,crank);
+lastTime=Date.now();
 lastMoveTime=Date.now();
 });
 
 document.addEventListener("mousemove",e=>{
 if(!isDragging)return;
-let angle=getAngle(e.clientX,e.clientY,crank);
-let diff=angle-lastAngle;
-if(diff>180)diff-=360;
-if(diff<-180)diff+=360;
-rotation+=diff;
-crank.style.transform=`rotate(${rotation}deg)`;
-audioPlayer.playbackRate=Math.min(Math.abs(diff)/10,1);
-audioPlayer.play();
-lastAngle=angle;
+handleMove(e.clientX, e.clientY);
+});
+
+document.addEventListener("mouseup",()=>{
+isDragging=false;
+});
+
+// TOUCH EVENTS (untuk mobile)
+crank.addEventListener("touchstart",e=>{
+e.preventDefault();
+isDragging=true;
+const touch = e.touches[0];
+lastAngle=getAngle(touch.clientX,touch.clientY,crank);
+lastTime=Date.now();
 lastMoveTime=Date.now();
 });
 
-document.addEventListener("mouseup",()=>isDragging=false);
+document.addEventListener("touchmove",e=>{
+if(!isDragging)return;
+const touch = e.touches[0];
+handleMove(touch.clientX, touch.clientY);
+});
 
-audioPlayer.addEventListener("timeupdate",()=>{
-let bars=document.querySelectorAll(".wave-bar");
-let progress=audioPlayer.currentTime/audioPlayer.duration;
-let active=Math.floor(progress*totalBars);
-bars.forEach((bar,i)=>{
-bar.classList.toggle("active",i<active);
+document.addEventListener("touchend",()=>{
+isDragging=false;
 });
-});
+
+// Fungsi untuk handle pergerakan (dipakai mouse & touch)
+function handleMove(clientX, clientY) {
+const currentAngle=getAngle(clientX, clientY, crank);
+const now=Date.now();
+
+let angleDiff=currentAngle-lastAngle;
+if(angleDiff>180)angleDiff-=360;
+if(angleDiff<-180)angleDiff+=360;
+
+rotation+=angleDiff;
+crank.style.transform=`rotate(${rotation}deg)`;
+
+const timeDiff=(now-lastTime)/1000;
+const speed=Math.abs(angleDiff)/timeDiff;
+
+let playbackRate=speed/200;
+
+if(playbackRate<0.4)playbackRate=0.4;
+if(playbackRate>1)playbackRate=1;
+
+audioPlayer.playbackRate=playbackRate;
+
+if(audioPlayer.paused){
+audioPlayer.play().catch(()=>{});
+}
+
+lastAngle=currentAngle;
+lastTime=now;
+lastMoveTime=now;
+}
 
 setInterval(()=>{
+if(!audioPlayer.paused){
 if(Date.now()-lastMoveTime>500){
 audioPlayer.pause();
 }
+}
 },200);
+
+audioPlayer.addEventListener("ended",()=>{
+statusText.innerHTML="Putar lagi untuk mendengar 💕";
+});
 </script>
 
 </body>
