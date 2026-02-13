@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentine Voice Memory 💕</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+background:linear-gradient(135deg,#ff6b9d 0%,#c44569 50%,#fc5c65 100%);
+min-height:100vh;
+overflow-x:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px 15px;
+position:relative;
+}
+
+/* ========================= */
+/* BACKGROUND FLOATING IMAGES */
+/* ========================= */
+
+.bg-image{
+position:fixed;
+width:240px;
+z-index:0;
+pointer-events:none;
+opacity:0.9;
+animation:floatImage 8s ease-in-out infinite;
+}
+
+.img-1{ top:5%; left:5%; transform:rotate(-15deg); animation-delay:0s;}
+.img-2{ top:5%; right:5%; transform:rotate(20deg); animation-delay:1.5s;}
+.img-3{ bottom:8%; left:5%; transform:rotate(8deg); animation-delay:3s;}
+.img-4{ bottom:8%; right:5%; transform:rotate(-12deg); animation-delay:4.5s;}
+
+@keyframes floatImage{
+0%{ transform:translateY(0px) rotate(0deg); }
+50%{ transform:translateY(-20px) rotate(5deg); }
+100%{ transform:translateY(0px) rotate(0deg); }
+}
+
+/* ========================= */
+/* MENU */
+/* ========================= */
+
+.menu-screen{
+text-align:center;
+color:#fff;
+max-width:500px;
+width:100%;
+z-index:1;
+}
+
+.menu-screen h1{
+font-size:48px;
+margin-bottom:20px;
+}
+
+.menu-screen .question{
+font-size:24px;
+margin-bottom:40px;
+}
+
+.button-container{
+display:flex;
+gap:20px;
+justify-content:center;
+}
+
+.btn{
+padding:15px 40px;
+font-size:20px;
+border:none;
+border-radius:50px;
+cursor:pointer;
+font-weight:bold;
+box-shadow:0 8px 20px rgba(0,0,0,.3);
+}
+
+.btn-yes{
+background:linear-gradient(135deg,#4ade80,#22c55e);
+color:#fff;
+}
+
+.btn-no{
+background:linear-gradient(135deg,#f87171,#ef4444);
+color:#fff;
+position:relative;
+transition:transform 0.4s ease;
+}
+
+
+/* ========================= */
+/* PHONE */
+/* ========================= */
+
+.phone-container{
+width:100%;
+max-width:500px;
+background:linear-gradient(135deg,#ffe6f0,#ffd1dc);
+border-radius:40px;
+padding:20px;
+box-shadow:0 25px 70px rgba(255,105,180,.4);
+display:none;
+z-index:1;
+}
+
+.screen{
+background:#fff;
+border-radius:30px;
+overflow:hidden;
+}
+
+.header{
+background:linear-gradient(135deg,#ff6b9d,#ff1493);
+color:#fff;
+padding:15px 20px;
+}
+
+.content{
+padding:20px;
+background:linear-gradient(135deg,#ffe6f0,#fff0f5);
+}
+
+.message-bubble{
+background:#fff;
+border-radius:20px;
+padding:15px;
+box-shadow:0 8px 20px rgba(255,105,180,.2);
+}
+
+.image-container img{
+width:100%;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+.voice-note{
+margin-top:15px;
+background:#fff;
+padding:20px;
+border-radius:20px;
+box-shadow:0 8px 20px rgba(255,105,180,.2);
+}
+
+.crank-container{
+width:90px;
+height:90px;
+margin:auto;
+position:relative;
+}
+
+.gramophone-body{
+width:90px;
+height:90px;
+border-radius:50%;
+background:linear-gradient(135deg,#ff6b9d,#ff1493);
+position:absolute;
+}
+
+.crank{
+width:90px;
+height:90px;
+position:absolute;
+cursor:grab;
+touch-action:none;
+}
+
+.crank:active{ cursor:grabbing; }
+
+.crank-handle{
+width:8px;
+height:40px;
+background:#fff;
+position:absolute;
+top:5px;
+left:50%;
+transform:translateX(-50%);
+border-radius:4px;
+}
+
+.waveform{
+display:flex;
+gap:2px;
+margin-top:20px;
+height:50px;
+}
+
+.wave-bar{
+flex:1;
+background:#ffc0cb;
+border-radius:3px;
+}
+
+.wave-bar.active{
+background:#ff1493;
+}
+
+.controls{
+margin-top:15px;
+text-align:center;
+font-size:14px;
+color:#ff1493;
+}
+
+.hidden{ display:none!important; }
+</style>
+</head>
+
+<body>
+
+<!-- FLOATING BACKGROUND IMAGES -->
+<img src="gambar1.jpeg" class="bg-image img-1">
+<img src="gambar2.jpeg" class="bg-image img-2">
+<img src="gambar3.jpeg" class="bg-image img-3">
+<img src="gambar4.jpeg" class="bg-image img-4">
+
+<!-- MENU -->
+<div class="menu-screen" id="menuScreen">
+<h1>💕 Valentine Special 💕</h1>
+<p class="question">Mau dengar pesan spesial dariku?</p>
+<div class="button-container">
+<button class="btn btn-yes" id="btnYes">Yes 💖</button>
+<button class="btn btn-no" id="btnNo">No</button>
+</div>
+</div>
+
+<!-- PHONE CONTENT -->
+<div class="phone-container" id="mainContent">
+<div class="screen">
+
+<div class="header">
+<h3>Valentine Memory 💕</h3>
+<p>Voice of Love</p>
+</div>
+
+<div class="content">
+<div class="message-bubble">
+
+<div class="image-container">
+<img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600">
+</div>
+
+<div class="voice-note">
+
+<div class="crank-container">
+<div class="gramophone-body"></div>
+<div class="crank" id="crank">
+<div class="crank-handle"></div>
+</div>
+</div>
+
+<div class="waveform" id="waveform"></div>
+
+<div class="controls" id="statusText">
+putar engkol untuk memutar 💕
+</div>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<audio id="audioPlayer" src="lagu1.m4a"></audio>
+
+<script>
+const menuScreen=document.getElementById("menuScreen");
+const mainContent=document.getElementById("mainContent");
+const btnYes=document.getElementById("btnYes");
+const btnNo=document.getElementById("btnNo");
+const audioPlayer=document.getElementById("audioPlayer");
+const crank=document.getElementById("crank");
+const waveform=document.getElementById("waveform");
+
+btnYes.onclick=()=>{
+menuScreen.classList.add("hidden");
+mainContent.style.display="block";
+};
+
+btnNo.addEventListener("mouseenter", () => {
+    let x = (Math.random() - 0.5) * 1500; // gerak horizontal
+    let y = (Math.random() - 0.5) * 500; // gerak vertikal
+    
+    btnNo.style.transform = `translate(${x}px, ${y}px)`;
+});
+
+
+/* Generate waveform */
+let totalBars=40;
+for(let i=0;i<totalBars;i++){
+let bar=document.createElement("div");
+bar.className="wave-bar";
+bar.style.height=(Math.random()*40+10)+"px";
+waveform.appendChild(bar);
+}
+
+let isDragging=false;
+let rotation=0;
+let lastAngle=0;
+let lastMoveTime=0;
+
+function getAngle(x,y,element){
+const rect=element.getBoundingClientRect();
+const cx=rect.left+rect.width/2;
+const cy=rect.top+rect.height/2;
+return Math.atan2(y-cy,x-cx)*(180/Math.PI);
+}
+
+crank.addEventListener("mousedown",e=>{
+isDragging=true;
+lastAngle=getAngle(e.clientX,e.clientY,crank);
+lastMoveTime=Date.now();
+});
+
+document.addEventListener("mousemove",e=>{
+if(!isDragging)return;
+let angle=getAngle(e.clientX,e.clientY,crank);
+let diff=angle-lastAngle;
+if(diff>180)diff-=360;
+if(diff<-180)diff+=360;
+rotation+=diff;
+crank.style.transform=`rotate(${rotation}deg)`;
+audioPlayer.playbackRate=Math.min(Math.abs(diff)/10,1);
+audioPlayer.play();
+lastAngle=angle;
+lastMoveTime=Date.now();
+});
+
+document.addEventListener("mouseup",()=>isDragging=false);
+
+audioPlayer.addEventListener("timeupdate",()=>{
+let bars=document.querySelectorAll(".wave-bar");
+let progress=audioPlayer.currentTime/audioPlayer.duration;
+let active=Math.floor(progress*totalBars);
+bars.forEach((bar,i)=>{
+bar.classList.toggle("active",i<active);
+});
+});
+
+setInterval(()=>{
+if(Date.now()-lastMoveTime>500){
+audioPlayer.pause();
+}
+},200);
+</script>
+
+</body>
+</html>
